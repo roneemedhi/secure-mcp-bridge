@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "MCP Control Plane"
+description = "A secure MCP server and configuration console for managing scoped data tools, PostgreSQL read access, public GitHub context, and auditable agent requests."
+version = "1.0.0"
+id = "artifacts/mcp-console"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19026
+
+[services.development]
+run = "pnpm --filter @workspace/mcp-console run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mcp-console", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/mcp-console/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19026"
+BASE_PATH = "/"

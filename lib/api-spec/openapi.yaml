@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: control-plane
+    description: Authenticated control-plane configuration and telemetry
 paths:
   /healthz:
     get:
@@ -24,6 +26,159 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /mcp/console/summary:
+    get:
+      operationId: getMcpSummary
+      tags: [control-plane]
+      summary: Get MCP control-plane summary
+      responses:
+        "200":
+          description: Summary and source readiness
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpSummary"
+  /mcp/tools:
+    get:
+      operationId: listMcpTools
+      tags: [control-plane]
+      summary: List available MCP tools
+      responses:
+        "200":
+          description: Tool registry
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/McpTool"
+  /mcp/tools/{toolId}:
+    patch:
+      operationId: updateMcpTool
+      tags: [control-plane]
+      summary: Enable or disable an allowlisted MCP tool
+      parameters:
+        - name: toolId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[a-z][a-z0-9_]{1,63}$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/McpToolUpdate"
+      responses:
+        "200":
+          description: Updated tool
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpTool"
+        "404":
+          description: Tool not found
+  /mcp/audit:
+    get:
+      operationId: listMcpAuditEvents
+      tags: [control-plane]
+      summary: List recent MCP audit events
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: Recent audit events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/McpAuditEvent"
+  /mcp/config:
+    get:
+      operationId: getMcpConfig
+      tags: [control-plane]
+      summary: Get safe MCP source configuration
+      responses:
+        "200":
+          description: Public source configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpConfig"
+    put:
+      operationId: updateMcpConfig
+      tags: [control-plane]
+      summary: Set the public GitHub repository scope
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/McpConfigInput"
+      responses:
+        "200":
+          description: Updated configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpConfig"
+  /mcp/access-tokens:
+    get:
+      operationId: listMcpAccessTokens
+      tags: [control-plane]
+      summary: List MCP access token metadata
+      responses:
+        "200":
+          description: Token metadata, never token secrets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/McpAccessToken"
+    post:
+      operationId: createMcpAccessToken
+      tags: [control-plane]
+      summary: Create a one-time-display MCP access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/McpAccessTokenInput"
+      responses:
+        "201":
+          description: New token shown once
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpAccessTokenCreated"
+  /mcp/access-tokens/{id}:
+    delete:
+      operationId: revokeMcpAccessToken
+      tags: [control-plane]
+      summary: Revoke an MCP access token
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Token revoked
+        "404":
+          description: Active token not found
 components:
   schemas:
     HealthStatus:
@@ -33,4 +188,87 @@ components:
           type: string
       required:
         - status
+    McpTool:
+      type: object
+      required: [id, name, description, source, enabled, riskLevel]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        source: { type: string, enum: [postgres, github] }
+        enabled: { type: boolean }
+        riskLevel: { type: string, enum: [low, guarded] }
+    McpToolUpdate:
+      type: object
+      required: [enabled]
+      additionalProperties: false
+      properties:
+        enabled: { type: boolean }
+    McpAuditEvent:
+      type: object
+      required: [id, toolId, status, durationMs, timestamp, inputSummary, outputSummary, correlationId]
+      properties:
+        id: { type: string }
+        toolId: { type: string }
+        status: { type: string, enum: [success, blocked, error] }
+        durationMs: { type: ["integer", "null"] }
+        timestamp: { type: string, format: date-time }
+        inputSummary: { type: string }
+        outputSummary: { type: string }
+        correlationId: { type: string }
+    McpSummary:
+      type: object
+      required: [totalTools, enabledTools, callsToday, blockedCalls, postgresReady, githubReady]
+      properties:
+        totalTools: { type: integer }
+        enabledTools: { type: integer }
+        callsToday: { type: integer }
+        blockedCalls: { type: integer }
+        postgresReady: { type: boolean }
+        githubReady: { type: boolean }
+    McpConfig:
+      type: object
+      required: [githubOwner, githubRepo, githubMode]
+      properties:
+        githubOwner: { type: string }
+        githubRepo: { type: string }
+        githubMode: { type: string, enum: [public_only] }
+    McpConfigInput:
+      type: object
+      required: [githubOwner, githubRepo]
+      additionalProperties: false
+      properties:
+        githubOwner:
+          type: string
+          minLength: 1
+          maxLength: 39
+          pattern: "^[A-Za-z0-9-]+$"
+        githubRepo:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: "^[A-Za-z0-9._-]+$"
+    McpAccessToken:
+      type: object
+      required: [id, name, prefix, createdAt, lastUsedAt, revokedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        prefix: { type: string }
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: ["string", "null"], format: date-time }
+        revokedAt: { type: ["string", "null"], format: date-time }
+    McpAccessTokenInput:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+    McpAccessTokenCreated:
+      allOf:
+        - $ref: "#/components/schemas/McpAccessToken"
+        - type: object
+          required: [token]
+          properties:
+            token: { type: string }
 
