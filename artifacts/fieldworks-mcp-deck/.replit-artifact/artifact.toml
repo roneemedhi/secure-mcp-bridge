@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/fieldworks-mcp-deck/"
+title = "field.works MCP Control Plane"
+description = "An eight-slide project overview of the field.works secure MCP control plane, its read-only data access boundaries, operator console, and browser-local interactive demo."
+version = "1.0.0"
+id = "artifacts/fieldworks-mcp-deck"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/fieldworks-mcp-deck/" ]
+localPort = 25117
+
+[services.development]
+run = "pnpm --filter @workspace/fieldworks-mcp-deck run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fieldworks-mcp-deck", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/fieldworks-mcp-deck/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25117"
+BASE_PATH = "/fieldworks-mcp-deck/"
