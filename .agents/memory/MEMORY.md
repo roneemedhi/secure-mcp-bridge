@@ -1,0 +1,2 @@
+- [MCP access boundaries](mcp-access-boundaries.md) — Console administration is allowlisted; GitHub access is intentionally limited to public repositories until explicitly authorized.
+- [Clerk React API compatibility](clerk-react-api-compatibility.md) — Confirm the installed Clerk exports; recent React package exports differ from the helper names in older templates.

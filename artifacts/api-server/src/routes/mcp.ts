@@ -1,5 +1,5 @@
 import { Router, type IRouter, type RequestHandler } from "express";
-import { getAuth } from "@clerk/express";
+import { clerkClient, getAuth } from "@clerk/express";
 import { and, count, desc, eq, gte, isNull } from "drizzle-orm";
 import {
   GetMcpConfigResponse,
@@ -32,14 +32,47 @@ import {
 } from "../lib/mcp";
 
 const router: IRouter = Router();
+const consoleAdminEmails = new Set(
+  (process.env.MCP_CONSOLE_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+);
+const consoleAccessCache = new Map<string, { allowed: boolean; expiresAt: number }>();
 
-const requireAuth: RequestHandler = (req, res, next) => {
+const requireAuth: RequestHandler = async (req, res, next) => {
   const auth = getAuth(req);
   if (!auth.userId) {
     res.status(401).json({ error: "Sign in is required." });
     return;
   }
-  next();
+  if (!consoleAdminEmails.size) {
+    res.status(503).json({ error: "Console admin access has not been configured." });
+    return;
+  }
+  const cached = consoleAccessCache.get(auth.userId);
+  if (cached && cached.expiresAt > Date.now()) {
+    if (cached.allowed) next();
+    else res.status(403).json({ error: "This account is not authorized to administer the MCP console." });
+    return;
+  }
+  try {
+    const user = await clerkClient.users.getUser(auth.userId);
+    const primaryEmail = user.primaryEmailAddress;
+    const allowed =
+      primaryEmail?.verification?.status === "verified" &&
+      consoleAdminEmails.has(primaryEmail.emailAddress.toLowerCase());
+    if (consoleAccessCache.size > 1000) consoleAccessCache.clear();
+    consoleAccessCache.set(auth.userId, { allowed, expiresAt: Date.now() + 60_000 });
+    if (!allowed) {
+      res.status(403).json({ error: "This account is not authorized to administer the MCP console." });
+      return;
+    }
+    next();
+  } catch (error) {
+    req.log.error({ err: error }, "MCP console access check failed");
+    res.status(503).json({ error: "Console authorization could not be checked." });
+  }
 };
 
 let initialization: Promise<void> | undefined;
