@@ -1,1 +1,66 @@
-[]
+[
+  {
+    "id": "67e8d38f-8233-4d34-9c27-06743c5f4c51",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide1.tsx",
+    "title": "field.works MCP Control Plane",
+    "description": "A controlled data layer for AI agents",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b72cd55c-4781-4ad4-b11b-9f271d5a34a7",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide2.tsx",
+    "title": "Agents need context—and boundaries",
+    "description": "Structured access requires clear permissions and traceable outcomes",
+    "speakerNotes": ""
+  },
+  {
+    "id": "3538d92d-bca3-472e-a8b5-0fac0ec2e872",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide3.tsx",
+    "title": "One protocol, explicit boundaries",
+    "description": "Streamable HTTP, authentication, policy, and approved operations",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c98e0e2a-8798-4d70-9a02-d5a3502442f9",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide4.tsx",
+    "title": "A practical MCP surface",
+    "description": "Tools, resources, prompts, and structured inputs",
+    "speakerNotes": ""
+  },
+  {
+    "id": "0f239b67-b01a-4a17-a2df-675e3a871fd5",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide5.tsx",
+    "title": "Security controls are part of the path",
+    "description": "Allowlisting, validation, read-only boundaries, and hashed tokens",
+    "speakerNotes": ""
+  },
+  {
+    "id": "47856417-2a0d-43af-a44d-072e91ad69e5",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide6.tsx",
+    "title": "Operators can inspect and control access",
+    "description": "Admin allowlisting, client management, and audit review",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f98842b1-3ce5-40a9-8824-1a8f8e878fd6",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide7.tsx",
+    "title": "Try the system without connecting services",
+    "description": "A browser-local simulator with sample tools and results",
+    "speakerNotes": ""
+  },
+  {
+    "id": "08828ab6-a44e-4d3a-bdef-ea3b8d947f50",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide8.tsx",
+    "title": "Path from demo to deployment",
+    "description": "Configuration, validation, and production readiness",
+    "speakerNotes": ""
+  }
+]
