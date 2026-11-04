@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
+import DemoConsole from '@/components/demo-console';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
@@ -144,8 +145,8 @@ function Home() {
             A clear line of sight across active MCP tools, approved public sources, and every request that crossed the boundary.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-lg bg-[#78bd9e] px-5 py-3.5 text-sm font-bold text-[#18251f] transition hover:bg-[#91cfb0]" data-testid="link-landing-start">Create account <ArrowRight size={16} /></Link>
-            <a href="#overview" className="rounded-lg border border-[#536074] px-5 py-3.5 text-sm font-semibold text-[#e1e4e3] transition hover:bg-white/5" data-testid="link-overview">Explore the console</a>
+            <Link href="/demo" className="inline-flex items-center gap-2 rounded-lg bg-[#78bd9e] px-5 py-3.5 text-sm font-bold text-[#18251f] transition hover:bg-[#91cfb0]" data-testid="link-landing-demo">Try the interactive demo <ArrowRight size={16} /></Link>
+            <Link href="/sign-up" className="rounded-lg border border-[#536074] px-5 py-3.5 text-sm font-semibold text-[#e1e4e3] transition hover:bg-white/5" data-testid="link-landing-start">Create account</Link>
           </div>
           <div className="mt-12 flex items-center gap-3 text-[12px] text-[#a9b2bf]">
             <LockKeyhole size={14} className="text-[#7ec3a3]" />
@@ -623,6 +624,7 @@ function ClerkRoutes() {
         <RoutedErrorBoundary>
           <Switch>
             <Route path="/" component={HomeRedirect} />
+            <Route path="/demo" component={DemoConsole} />
             <Route path="/console" component={ProtectedConsole} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
