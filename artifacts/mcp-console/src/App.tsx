@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { ClerkProvider, SignedIn, SignedOut, SignIn, SignUp, useClerk } from '@clerk/react';
+import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/shared/keys';
 import { shadcn } from '@clerk/themes';
 import {
@@ -129,7 +129,7 @@ function Home() {
         <Brand light />
         <div className="flex items-center gap-3">
           <Link href="/sign-in" className="rounded-lg px-4 py-2.5 text-sm font-semibold text-[#d7dce0] transition hover:bg-white/5" data-testid="link-sign-in">Sign in</Link>
-          <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-lg bg-[#78bd9e] px-4 py-2.5 text-sm font-bold text-[#18251f] transition hover:bg-[#91cfb0]" data-testid="link-sign-up">Request access <ArrowRight size={15} /></Link>
+          <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-lg bg-[#78bd9e] px-4 py-2.5 text-sm font-bold text-[#18251f] transition hover:bg-[#91cfb0]" data-testid="link-sign-up">Create account <ArrowRight size={15} /></Link>
         </div>
       </header>
       <section className="mx-auto grid max-w-[1240px] items-center gap-14 px-6 pb-20 pt-12 md:grid-cols-[1.1fr_.9fr] md:px-10 md:pb-28 md:pt-20">
@@ -144,7 +144,7 @@ function Home() {
             A clear line of sight across active MCP tools, approved public sources, and every request that crossed the boundary.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-lg bg-[#78bd9e] px-5 py-3.5 text-sm font-bold text-[#18251f] transition hover:bg-[#91cfb0]" data-testid="link-landing-start">Get started <ArrowRight size={16} /></Link>
+            <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-lg bg-[#78bd9e] px-5 py-3.5 text-sm font-bold text-[#18251f] transition hover:bg-[#91cfb0]" data-testid="link-landing-start">Create account <ArrowRight size={16} /></Link>
             <a href="#overview" className="rounded-lg border border-[#536074] px-5 py-3.5 text-sm font-semibold text-[#e1e4e3] transition hover:bg-white/5" data-testid="link-overview">Explore the console</a>
           </div>
           <div className="mt-12 flex items-center gap-3 text-[12px] text-[#a9b2bf]">
@@ -155,9 +155,9 @@ function Home() {
         <div className="enter-late relative">
           <div className="absolute -inset-5 rounded-[28px] border border-[#667487]/25" />
           <div className="relative overflow-hidden rounded-[22px] border border-[#4a586b] bg-[#263244] shadow-[0_28px_80px_rgba(8,15,27,.34)]">
-            <div className="flex items-center justify-between border-b border-[#3a4659] px-5 py-4">
-              <div className="flex items-center gap-2 text-[12px] font-semibold text-[#e1e5e4]"><Activity size={15} className="text-[#80c4a4]" /> Runtime overview</div>
-              <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[.12em] text-[#97c3aa]"><i className="h-1.5 w-1.5 rounded-full bg-[#83c6a7]" /> all systems nominal</span>
+              <div className="flex items-center justify-between border-b border-[#3a4659] px-5 py-4">
+              <div className="flex items-center gap-2 text-[12px] font-semibold text-[#e1e5e4]"><Activity size={15} className="text-[#80c4a4]" /> Illustrative runtime view</div>
+              <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[.12em] text-[#c6b384]"><i className="h-1.5 w-1.5 rounded-full bg-[#d7ba78]" /> sample data</span>
             </div>
             <div className="grid grid-cols-2 gap-px bg-[#3b475a]">
               {[['TOOLS ACTIVE', '08', 'of 12 allowed'], ['CALLS TODAY', '1,284', 'across 3 sources'], ['BLOCKED', '03', 'policy enforced'], ['AUDIT TRAIL', 'LIVE', 'last event 2s ago']].map(([label, value, note], i) => (
@@ -169,7 +169,7 @@ function Home() {
               ))}
             </div>
             <div className="px-5 py-4">
-              <div className="mb-3 flex items-center justify-between text-[10px] font-medium text-[#a7b0bb]"><span>Latest request</span><span className="font-mono">req_7f1b…c21a</span></div>
+              <div className="mb-3 flex items-center justify-between text-[10px] font-medium text-[#a7b0bb]"><span>Example request</span><span className="font-mono">sample trace</span></div>
               <div className="flex items-center justify-between rounded-lg border border-[#3e4b5d] bg-[#202b3b] p-3">
                 <div className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-md bg-[#304d44] text-[#95ceb0]"><Database size={15} /></span><div><p className="text-[11px] font-semibold text-[#e6e7e1]">postgres.query</p><p className="mt-1 font-mono text-[9px] text-[#8b99a9]">SELECT · 42ms</p></div></div>
                 <span className="rounded-full border border-[#456354] bg-[#294338] px-2.5 py-1 font-mono text-[9px] uppercase tracking-wide text-[#a3d2b8]">allowed</span>
@@ -179,7 +179,7 @@ function Home() {
           </div>
           <div className="absolute -bottom-5 -left-5 hidden rounded-xl border border-[#4a586b] bg-[#2a3547] px-4 py-3 shadow-xl sm:block">
             <p className="font-mono text-[9px] uppercase tracking-widest text-[#8fa0b0]">source scope</p>
-            <p className="mt-1.5 flex items-center gap-2 text-[11px] font-semibold text-[#e6e7e1]"><Github size={13} className="text-[#9cbaa9]" /> atlas / public-docs <span className="text-[#84c5a4]">only</span></p>
+            <p className="mt-1.5 flex items-center gap-2 text-[11px] font-semibold text-[#e6e7e1]"><Github size={13} className="text-[#9cbaa9]" /> example / public-repo <span className="text-[#84c5a4]">only</span></p>
           </div>
         </div>
       </section>
@@ -208,7 +208,15 @@ function Home() {
 }
 
 function HomeRedirect() {
-  return <><SignedIn><Redirect to="/console" /></SignedIn><SignedOut><Home /></SignedOut></>;
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return <AuthPage><p className="text-xs text-[#c6d0d1]">Checking secure session…</p></AuthPage>;
+  return isSignedIn ? <Redirect to="/console" /> : <Home />;
+}
+
+function ProtectedConsole() {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return <AuthPage><p className="text-xs text-[#c6d0d1]">Checking secure session…</p></AuthPage>;
+  return isSignedIn ? <ConsolePage /> : <Redirect to="/" />;
 }
 
 function SignInPage() {
@@ -227,6 +235,7 @@ function AuthPage({ children }: { children: ReactNode }) {
       <div className="relative z-10 mb-7"><Brand light /></div>
       <div className="relative z-10">{children}</div>
       <p className="relative z-10 mt-6 font-mono text-[9px] uppercase tracking-[.17em] text-[#9aa6b2]">Secure access · MCP Control Plane</p>
+      <p className="relative z-10 mt-2 max-w-sm text-center text-[10px] leading-4 text-[#9aa6b2]">Console access requires a verified email address on the server’s admin allowlist.</p>
     </main>
   );
 }
@@ -614,7 +623,7 @@ function ClerkRoutes() {
         <RoutedErrorBoundary>
           <Switch>
             <Route path="/" component={HomeRedirect} />
-            <Route path="/console"><SignedIn><ConsolePage /></SignedIn><SignedOut><Redirect to="/" /></SignedOut></Route>
+            <Route path="/console" component={ProtectedConsole} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
             <Route component={NotFound} />
