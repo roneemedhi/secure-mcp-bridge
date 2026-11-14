@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/fieldworks-mcp-film/"
+title = "field.works MCP Project Film"
+description = "A short animated product film introducing the field.works MCP Control Plane, its secure data boundaries, and its interactive demo."
+version = "1.0.0"
+id = "artifacts/fieldworks-mcp-film"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/fieldworks-mcp-film/" ]
+localPort = 23320
+
+[services.development]
+run = "pnpm --filter @workspace/fieldworks-mcp-film run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fieldworks-mcp-film", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/fieldworks-mcp-film/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23320"
+BASE_PATH = "/fieldworks-mcp-film/"
