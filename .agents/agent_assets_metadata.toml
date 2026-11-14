@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "chaxMnirFba2KERJcmmLg"
+uri = "file://generated-artifacts/fieldworks-mcp-control-plane.mp4"
+type = "video"
+title = "field.works MCP Control Plane — film"
+description = "24-second, 16:9 MP4 export (1280×720, H.264 with AAC soundtrack)."
+logical_id = "5dce0671-b7ee-4d4c-82e8-b53cc6fa6af5"
+content_hash = "sha256:d1ebfdc1e6b76d149c44278092617fbcec7b42960fc6595e10e42990f7455ad1"
+size = 1231948
+mtime_ms = 1794649339526
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:1ec9ab29-5576-40fb-b6f7-702c5af8fcab/5dce0671-b7ee-4d4c-82e8-b53cc6fa6af5/2083118a-11a4-4697-8f84-7d490641fd86"
+storage_version_token = "1794649407066875"
+content_type = "video/mp4"
