@@ -32,8 +32,24 @@
     "speakerNotes": ""
   },
   {
-    "id": "0f239b67-b01a-4a17-a2df-675e3a871fd5",
+    "id": "69b8ee7e-7e03-4a8d-a695-6c8261e76901",
     "position": 5,
+    "filepath": "src/pages/slides/Slide9.tsx",
+    "title": "Bounded, read-only data access",
+    "description": "PostgreSQL table metadata, bounded row previews, and exact table allowlisting",
+    "speakerNotes": ""
+  },
+  {
+    "id": "aa0aeb72-4dcb-442d-a66f-ce07b622a944",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide10.tsx",
+    "title": "One configured public repository",
+    "description": "Scoped public-repository metadata and issue listings",
+    "speakerNotes": ""
+  },
+  {
+    "id": "0f239b67-b01a-4a17-a2df-675e3a871fd5",
+    "position": 7,
     "filepath": "src/pages/slides/Slide5.tsx",
     "title": "Security controls are part of the path",
     "description": "Allowlisting, validation, read-only boundaries, and hashed tokens",
@@ -41,15 +57,31 @@
   },
   {
     "id": "47856417-2a0d-43af-a44d-072e91ad69e5",
-    "position": 6,
+    "position": 8,
     "filepath": "src/pages/slides/Slide6.tsx",
     "title": "Operators can inspect and control access",
     "description": "Admin allowlisting, client management, and audit review",
     "speakerNotes": ""
   },
   {
+    "id": "ca62d1c6-a7db-47fc-b7cc-65e2ba1563a5",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide11.tsx",
+    "title": "Identity and client tokens",
+    "description": "Verified-email administration and client token lifecycle",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b9557f22-8f8b-4b77-bf4a-d11b30ef968f",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide12.tsx",
+    "title": "Audit details for review",
+    "description": "Request outcomes, durations, summaries, trace IDs, and payload minimization",
+    "speakerNotes": ""
+  },
+  {
     "id": "f98842b1-3ce5-40a9-8824-1a8f8e878fd6",
-    "position": 7,
+    "position": 11,
     "filepath": "src/pages/slides/Slide7.tsx",
     "title": "Try the system without connecting services",
     "description": "A browser-local simulator with sample tools and results",
@@ -57,7 +89,7 @@
   },
   {
     "id": "08828ab6-a44e-4d3a-bdef-ea3b8d947f50",
-    "position": 8,
+    "position": 12,
     "filepath": "src/pages/slides/Slide8.tsx",
     "title": "Path from demo to deployment",
     "description": "Configuration, validation, and production readiness",

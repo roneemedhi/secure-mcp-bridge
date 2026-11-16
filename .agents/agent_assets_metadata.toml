@@ -5,12 +5,40 @@ generated = []
 id = "chaxMnirFba2KERJcmmLg"
 uri = "file://generated-artifacts/fieldworks-mcp-control-plane.mp4"
 type = "video"
-title = "field.works MCP Control Plane — film"
-description = "24-second, 16:9 MP4 export (1280×720, H.264 with AAC soundtrack)."
+title = "field.works MCP Control Plane — film (MP4)"
+description = "24-second, 16:9 1280×720 film with H.264 video and AAC soundtrack."
 logical_id = "5dce0671-b7ee-4d4c-82e8-b53cc6fa6af5"
 content_hash = "sha256:d1ebfdc1e6b76d149c44278092617fbcec7b42960fc6595e10e42990f7455ad1"
 size = 1231948
 mtime_ms = 1794649339526
-storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:1ec9ab29-5576-40fb-b6f7-702c5af8fcab/5dce0671-b7ee-4d4c-82e8-b53cc6fa6af5/2083118a-11a4-4697-8f84-7d490641fd86"
-storage_version_token = "1794649407066875"
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:1ec9ab29-5576-40fb-b6f7-702c5af8fcab/5dce0671-b7ee-4d4c-82e8-b53cc6fa6af5/6fb78cbb-0ae9-4fd8-969a-60a9e5794641"
+storage_version_token = "1794825099367907"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "3yf_p7vQ8nJgExbHatTDw"
+uri = "file://.local/outputs/field-works-MCP-Control-Plane.pptx"
+type = "slides"
+title = "field.works MCP Control Plane — 12-slide deck (PPTX)"
+description = "Editable PowerPoint export of the expanded 12-slide project overview."
+logical_id = "be1637dd-192e-4dc6-a4f3-3510af9acba1"
+content_hash = "sha256:10e3373c6926768def058072d6a5ce6ca67432984eb070256590943e405d4cdf"
+size = 926388
+mtime_ms = 1794825098254
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:1ec9ab29-5576-40fb-b6f7-702c5af8fcab/be1637dd-192e-4dc6-a4f3-3510af9acba1/0e57d800-4584-458f-9318-688554db451d"
+storage_version_token = "1794825098766318"
+content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+[[outputs]]
+id = "serl1xvyrD2iLl_yfSliX"
+uri = "file://generated-artifacts/fieldworks-mcp-control-plane-source.zip"
+type = "unspecified"
+title = "field.works MCP Control Plane — full source (ZIP)"
+description = "Complete project source workspace and assets; excludes dependencies, build output, caches, and credential values."
+logical_id = "c6396d98-94e4-474b-be6b-c10304e03cb9"
+content_hash = "sha256:81f53680fa68dfeafdf6b22f059d88f075dfd6f3d7008fdab00ad691b92e2663"
+size = 1116154
+mtime_ms = 1794825057426
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:1ec9ab29-5576-40fb-b6f7-702c5af8fcab/c6396d98-94e4-474b-be6b-c10304e03cb9/b3133a41-514a-4695-a535-844c965a9cce"
+storage_version_token = "1794825099942400"
+content_type = "application/octet-stream"

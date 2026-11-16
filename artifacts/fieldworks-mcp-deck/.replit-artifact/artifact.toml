@@ -1,7 +1,7 @@
 kind = "slides"
 previewPath = "/fieldworks-mcp-deck/"
 title = "field.works MCP Control Plane"
-description = "An eight-slide project overview of the field.works secure MCP control plane, its read-only data access boundaries, operator console, and browser-local interactive demo."
+description = "A 12-slide project overview of the field.works secure MCP control plane, its read-only data access boundaries, operator console, and browser-local interactive demo."
 version = "1.0.0"
 id = "artifacts/fieldworks-mcp-deck"
 router = "path"
