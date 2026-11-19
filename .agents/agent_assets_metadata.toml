@@ -19,15 +19,9 @@ content_type = "video/mp4"
 id = "3yf_p7vQ8nJgExbHatTDw"
 uri = "file://.local/outputs/field-works-MCP-Control-Plane.pptx"
 type = "slides"
-title = "field.works MCP Control Plane — 12-slide deck (PPTX)"
+title = "field.works MCP Control Plane.pptx"
 description = "Editable PowerPoint export of the expanded 12-slide project overview."
 logical_id = "be1637dd-192e-4dc6-a4f3-3510af9acba1"
-content_hash = "sha256:10e3373c6926768def058072d6a5ce6ca67432984eb070256590943e405d4cdf"
-size = 926388
-mtime_ms = 1794825098254
-storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:1ec9ab29-5576-40fb-b6f7-702c5af8fcab/be1637dd-192e-4dc6-a4f3-3510af9acba1/0e57d800-4584-458f-9318-688554db451d"
-storage_version_token = "1794825098766318"
-content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 
 [[outputs]]
 id = "serl1xvyrD2iLl_yfSliX"
@@ -42,3 +36,9 @@ mtime_ms = 1794825057426
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:1ec9ab29-5576-40fb-b6f7-702c5af8fcab/c6396d98-94e4-474b-be6b-c10304e03cb9/b3133a41-514a-4695-a535-844c965a9cce"
 storage_version_token = "1794825099942400"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "mSYRJ1ZyjUHEyUuTmq8Vs"
+uri = "file://.local/outputs/field-works-MCP-Control-Plane.pdf"
+type = "pdf"
+title = "field.works MCP Control Plane.pdf"

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
+import { ClerkProvider, useAuth, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/shared/keys';
-import { shadcn } from '@clerk/themes';
 import {
   useGetMcpSummary,
   useListMcpTools,
@@ -46,6 +45,7 @@ import {
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
 import DemoConsole from '@/components/demo-console';
+import { EmailPasswordSignIn, EmailPasswordSignUp } from '@/components/email-password-auth';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
@@ -60,55 +60,6 @@ if (!clerkPubKey) throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env fi
 function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
 }
-
-const clerkAppearance = {
-  theme: shadcn,
-  cssLayerName: 'clerk',
-  options: {
-    logoPlacement: 'inside' as const,
-    logoLinkUrl: basePath || '/',
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
-  },
-  variables: {
-    colorPrimary: '#28785b',
-    colorForeground: '#253044',
-    colorMutedForeground: '#697486',
-    colorDanger: '#b74c42',
-    colorBackground: '#fbfaf6',
-    colorInput: '#fbfaf6',
-    colorInputForeground: '#253044',
-    colorNeutral: '#d8d8cf',
-    fontFamily: 'DM Sans, sans-serif',
-    borderRadius: '0.7rem',
-  },
-  elements: {
-    rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-[#fbfaf6] rounded-2xl w-[440px] max-w-full overflow-hidden border border-[#deded5]',
-    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'text-[#253044] font-semibold tracking-tight',
-    headerSubtitle: 'text-[#697486]',
-    socialButtonsBlockButtonText: 'text-[#253044] font-medium',
-    formFieldLabel: 'text-[#39465a] font-medium',
-    footerActionLink: 'text-[#28785b] font-semibold',
-    footerActionText: 'text-[#697486]',
-    dividerText: 'text-[#697486]',
-    identityPreviewEditButton: 'text-[#28785b]',
-    formFieldSuccessText: 'text-[#28785b]',
-    alertText: 'text-[#8e3f38]',
-    logoBox: 'rounded-lg',
-    logoImage: 'rounded-lg',
-    socialButtonsBlockButton: 'border-[#deded5] bg-[#fbfaf6] hover:bg-[#f0efe8]',
-    formButtonPrimary: 'bg-[#28785b] hover:bg-[#1d6249] text-white',
-    formFieldInput: 'bg-[#fbfaf6] border-[#d8d8cf] text-[#253044]',
-    footerAction: 'border-t border-[#e5e3da]',
-    dividerLine: 'bg-[#deded5]',
-    alert: 'bg-[#f9e9e5] border-[#e8c5be]',
-    otpCodeFieldInput: 'bg-[#fbfaf6] border-[#d8d8cf] text-[#253044]',
-    formFieldRow: 'gap-1.5',
-    main: 'gap-5',
-  },
-};
 
 function Brand({ light = false }: { light?: boolean }) {
   return (
@@ -221,11 +172,11 @@ function ProtectedConsole() {
 }
 
 function SignInPage() {
-  return <AuthPage><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></AuthPage>;
+  return <AuthPage><EmailPasswordSignIn /></AuthPage>;
 }
 
 function SignUpPage() {
-  return <AuthPage><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></AuthPage>;
+  return <AuthPage><EmailPasswordSignUp /></AuthPage>;
 }
 
 function AuthPage({ children }: { children: ReactNode }) {
@@ -612,7 +563,6 @@ function ClerkRoutes() {
   return <ClerkProvider
     publishableKey={clerkPubKey}
     proxyUrl={clerkProxyUrl}
-    appearance={clerkAppearance}
     signInUrl={`${basePath}/sign-in`}
     signUpUrl={`${basePath}/sign-up`}
     localization={{ signIn: { start: { title: 'Welcome back', subtitle: 'Sign in to your operations console' } }, signUp: { start: { title: 'Create your account', subtitle: 'Request access to your MCP control plane' } } }}
