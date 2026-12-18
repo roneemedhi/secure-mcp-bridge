@@ -2,7 +2,7 @@
 
 > A security-focused bridge for connecting Model Context Protocol servers and AI clients.
 
-🚀 **Live Interactive Demo:** [Launch App](https://replit.com/@RoneeMedhi/Secure-MCP-Bridge)  
+🚀 **Live Interactive Demo:** [Launch App](https://mcpbridge.productbyronee.me)  
 🌐 **Full Executive Portfolio:** [productbyronee.me](https://productbyronee.me)
 
 ---
