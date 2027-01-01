@@ -189,16 +189,10 @@ function Home() {
   );
 }
 
-function HomeRedirect() {
-  const { isLoaded, isSignedIn } = useAuth();
-  if (!isLoaded) return <AuthPage><p className="text-xs text-[#c6d0d1]">Checking secure session…</p></AuthPage>;
-  return isSignedIn ? <Redirect to="/console" /> : <Home />;
-}
-
 function ProtectedConsole() {
   const { isLoaded, isSignedIn } = useAuth();
   if (!isLoaded) return <AuthPage><p className="text-xs text-[#c6d0d1]">Checking secure session…</p></AuthPage>;
-  return isSignedIn ? <ConsolePage /> : <Redirect to="/" />;
+  return isSignedIn ? <ConsolePage /> : <Redirect to="/sign-in" />;
 }
 
 function SignInPage() {
@@ -604,7 +598,7 @@ function ClerkRoutes() {
       <TooltipProvider>
         <RoutedErrorBoundary>
           <Switch>
-            <Route path="/" component={HomeRedirect} />
+            <Route path="/" component={DemoConsole} />
             <Route path="/demo" component={DemoConsole} />
             <Route path="/console" component={ProtectedConsole} />
             <Route path="/sign-in/*?" component={SignInPage} />

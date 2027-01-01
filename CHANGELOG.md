@@ -9,4 +9,5 @@
 All notable changes to Secure Mcp Bridge are documented here.
 
 ## [Unreleased]
+- Root route now renders the same synthetic DemoConsole as /demo, with no Clerk wait or signed-in auto-redirect on /. /demo is preserved, and signed-out /console redirects to /sign-in instead of /. No private data, demo data remains fictional and simulated only.
 - Repository standardisation: documentation, community files, CI and smoke tests.
