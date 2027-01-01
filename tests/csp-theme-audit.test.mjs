@@ -10,7 +10,7 @@ assert.ok(existsSync("artifacts/mcp-console/public/theme.js") && existsSync("art
 const theme = readFileSync("artifacts/mcp-console/public/theme.js", "utf8");
 assert.ok(theme.includes("secure-mcp-bridge:theme") && theme.includes("prefers-color-scheme: dark"), "theme key and system preference");
 const hdrs = readFileSync("artifacts/mcp-console/public/_headers", "utf8");
-assert.ok(hdrs.includes("script-src 'self' https://*.clerk.accounts.dev"), "CSP script-src");
+assert.ok(hdrs.includes("script-src 'self' https://clerk.mcpbridge.productbyronee.me https://*.clerk.accounts.dev"), "CSP script-src");
 assert.ok(!/script-src[^;]*unsafe-inline/.test(hdrs), "no unsafe-inline in script-src");
 const css = readFileSync("artifacts/mcp-console/src/index.css", "utf8");
 assert.ok(css.includes('data-theme="dark"') || css.includes(".dark"), "dark theme styled");
