@@ -61,6 +61,35 @@ function stripBase(path: string) {
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
 }
 
+function ThemeToggle({ light = false }: { light?: boolean }) {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const sync = () => setDark(document.documentElement.dataset.theme === 'dark');
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <button
+      type="button"
+      data-theme-toggle
+      aria-pressed={dark}
+      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      onClick={() => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        const apply = (window as unknown as { __applyTheme?: (t: string) => void }).__applyTheme;
+        if (apply) apply(next);
+        else document.documentElement.dataset.theme = next;
+      }}
+      className={`inline-flex min-h-[48px] items-center rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${light ? 'border-[#536074] text-[#e1e4e3] hover:bg-white/5' : 'border-[#d8d8cf] bg-[#fbfaf6] text-[#505d6f] hover:bg-white'}`}
+      data-testid="button-theme-toggle"
+    >
+      <span data-theme-label>{dark ? 'Light' : 'Dark'}</span>
+    </button>
+  );
+}
+
 function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="inline-flex items-center gap-3" data-testid="link-brand">
@@ -79,7 +108,8 @@ function Home() {
     <main className="min-h-[100dvh] bg-[#202a3a] text-[#f4f2e9]">
       <header className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-6 md:px-10">
         <Brand light />
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <ThemeToggle light />
           <Link href="/sign-in" className="rounded-lg px-4 py-2.5 text-sm font-semibold text-[#d7dce0] transition hover:bg-white/5" data-testid="link-sign-in">Sign in</Link>
           <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-lg bg-[#78bd9e] px-4 py-2.5 text-sm font-bold text-[#18251f] transition hover:bg-[#91cfb0]" data-testid="link-sign-up">Create account <ArrowRight size={15} /></Link>
         </div>
@@ -307,7 +337,7 @@ function ConsolePage() {
           <button type="button" className="rounded-md p-2 text-[#aab5bd] hover:bg-white/5 lg:hidden" onClick={() => setMobileNav(false)} aria-label="Close navigation" data-testid="button-close-navigation"><X size={17} /></button>
         </div>
         <div className="px-4 pt-7">
-          <p className="px-3 font-mono text-[9px] uppercase tracking-[.17em] text-[#8392a1]">Control plane</p>
+          <p className="px-3 font-mono text-[9px] uppercase tracking-[.17em] text-[#9fb0c0]">Control plane</p>
           <nav className="mt-3 space-y-1" aria-label="Console sections">
             {navItems.map(({ id, label, icon: Icon }) => (
               <button key={id} type="button" onClick={() => { setActiveSection(id); setMobileNav(false); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[12px] font-semibold transition ${activeSection === id ? 'bg-[#354356] text-[#f0f1e8]' : 'text-[#acb7c1] hover:bg-white/5 hover:text-white'}`} data-testid={`nav-${id}`}>
@@ -336,9 +366,10 @@ function ConsolePage() {
         <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-[#deddd4] bg-[#f8f7f2]/95 px-5 backdrop-blur-md md:px-9">
           <div className="flex items-center gap-3">
             <button type="button" className="rounded-md p-2 text-[#5b6878] hover:bg-[#eae9e1] lg:hidden" onClick={() => setMobileNav(true)} aria-label="Open navigation" data-testid="button-open-navigation"><Menu size={18} /></button>
-            <div><p className="font-mono text-[9px] uppercase tracking-[.16em] text-[#808a97]">Infrastructure / MCP</p><h1 className="mt-1 text-[14px] font-bold tracking-[-.02em] text-[#283347]">Control plane</h1></div>
+            <div><p className="font-mono text-[9px] uppercase tracking-[.16em] text-[#55606e]">Infrastructure / MCP</p><h1 className="mt-1 text-[14px] font-bold tracking-[-.02em] text-[#283347]">Control plane</h1></div>
           </div>
           <div className="flex items-center gap-3 md:gap-5">
+            <ThemeToggle />
             <span className="hidden items-center gap-2 border-r border-[#deddd4] pr-5 text-[11px] text-[#6c7787] sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[#3c8a66]" /> Live environment</span>
             <button type="button" onClick={() => { void Promise.all([summary.refetch(), tools.refetch(), audit.refetch(), config.refetch(), health.refetch()]); }} className="inline-flex items-center gap-2 rounded-md border border-[#d8d8cf] bg-[#fbfaf6] px-3 py-2 text-[10px] font-semibold text-[#505d6f] transition hover:bg-white" data-testid="button-refresh"><RefreshCw size={13} /> <span className="hidden sm:inline">Refresh</span></button>
           </div>
@@ -348,7 +379,7 @@ function ConsolePage() {
           {hasError && <div role="alert" className="mb-5 flex items-center justify-between rounded-lg border border-[#e8c5be] bg-[#fbefec] px-4 py-3 text-[12px] text-[#8d4039]" data-testid="status-load-error"><span className="flex items-center gap-2"><CircleAlert size={15} />Some control-plane data could not be loaded.</span><button type="button" onClick={() => { void Promise.all([summary.refetch(), tools.refetch(), audit.refetch(), config.refetch()]); }} className="font-semibold underline underline-offset-2">Retry</button></div>}
           <section id="overview" className="scroll-mt-24 enter">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div><div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[.16em] text-[#818c9a]"><span>Workspace</span><span className="text-[#bbc0c3]">/</span><span className="text-[#347a5c]">Agent runtime</span></div><h2 className="mt-3 font-display text-[29px] font-bold tracking-[-.055em] text-[#273247] md:text-[34px]">Good to see you, {user?.firstName ?? 'operator'}.</h2><p className="mt-1.5 text-[12px] text-[#687486]">A live view of your MCP access boundary and recent activity.</p></div>
+              <div><div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[.16em] text-[#55606e]"><span>Workspace</span><span className="text-[#55606e]">/</span><span className="text-[#347a5c]">Agent runtime</span></div><h2 className="mt-3 font-display text-[29px] font-bold tracking-[-.055em] text-[#273247] md:text-[34px]">Good to see you, {user?.firstName ?? 'operator'}.</h2><p className="mt-1.5 text-[12px] text-[#55606e]">A live view of your MCP access boundary and recent activity.</p></div>
               <div className="flex items-center gap-2 rounded-md border border-[#deddd4] bg-[#faf9f4] px-3 py-2"><Activity size={13} className="text-[#397f60]" /><span className="text-[10px] font-semibold text-[#596679]">Operational status</span><span className="mx-1 h-3 w-px bg-[#d9d9d0]" /><StatusDot ready={health.data?.status === 'ok'} label={health.data?.status === 'ok' ? 'Healthy' : health.isLoading ? 'Checking' : 'Unavailable'} /></div>
             </div>
             <div className="mt-7 grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -360,8 +391,8 @@ function ConsolePage() {
             <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_.8fr]">
               <div className="rounded-xl border border-[#deddd4] bg-[#fbfaf6] p-4 md:p-5">
                 <div className="flex items-center justify-between">
-                  <div><h3 className="text-[12px] font-bold text-[#303c50]">Source readiness</h3><p className="mt-1 text-[10px] text-[#7b8592]">Connected services available to the runtime</p></div>
-                  <span className="font-mono text-[9px] uppercase tracking-[.12em] text-[#87919c]">2 sources</span>
+                  <div><h3 className="text-[12px] font-bold text-[#303c50]">Source readiness</h3><p className="mt-1 text-[10px] text-[#55606e]">Connected services available to the runtime</p></div>
+                  <span className="font-mono text-[9px] uppercase tracking-[.12em] text-[#55606e]">2 sources</span>
                 </div>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   <SourceReady icon={<Database size={15} />} label="PostgreSQL" description="Database connection" ready={summaryData?.postgresReady} loading={summary.isLoading} />
@@ -377,18 +408,18 @@ function ConsolePage() {
           </section>
 
           <section id="tools" className="scroll-mt-24 mt-9 enter-late">
-            <SectionHeading eyebrow="Permission surface" title="Tool access" description="Each capability is individually controlled. High-impact operations are marked guarded." trailing={<span className="rounded-full border border-[#dadbd2] bg-[#fbfaf6] px-2.5 py-1 font-mono text-[9px] text-[#687486]">{tools.data?.length ?? '—'} TOOLS</span>} />
+            <SectionHeading eyebrow="Permission surface" title="Tool access" description="Each capability is individually controlled. High-impact operations are marked guarded." trailing={<span className="rounded-full border border-[#dadbd2] bg-[#fbfaf6] px-2.5 py-1 font-mono text-[9px] text-[#55606e]">{tools.data?.length ?? '—'} TOOLS</span>} />
             <div className="mt-4 overflow-hidden rounded-xl border border-[#deddd4] bg-[#fbfaf6]">
-              <div className="hidden grid-cols-[minmax(240px,1.5fr)_130px_100px_1fr_100px] gap-4 border-b border-[#e5e4dc] bg-[#f7f6f0] px-5 py-3 font-mono text-[9px] uppercase tracking-[.12em] text-[#87909b] md:grid">
+              <div className="hidden grid-cols-[minmax(240px,1.5fr)_130px_100px_1fr_100px] gap-4 border-b border-[#e5e4dc] bg-[#f7f6f0] px-5 py-3 font-mono text-[9px] uppercase tracking-[.12em] text-[#55606e] md:grid">
                 <span>Capability</span><span>Source</span><span>Risk</span><span>Access state</span><span className="text-right">Enabled</span>
               </div>
               {tools.isLoading ? <div className="space-y-3 p-5" aria-label="Loading tools">{[0, 1, 2].map((item) => <Skeleton key={item} className="h-[58px] w-full" />)}</div> : tools.isError ? <InlineError onRetry={() => void tools.refetch()} label="Tool access could not be loaded." /> : !tools.data?.length ? <EmptyState title="No tools are allowlisted" copy="When tools are configured for this runtime, their permissions will appear here." /> : tools.data.map((tool) => (
                 <div key={tool.id} className="grid gap-3 border-b border-[#e9e8e1] px-4 py-4 last:border-0 md:grid-cols-[minmax(240px,1.5fr)_130px_100px_1fr_100px] md:items-center md:gap-4 md:px-5" data-testid={`row-tool-${tool.id}`}>
-                  <div className="flex min-w-0 items-start gap-3"><span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tool.source === 'github' ? 'bg-[#eceee9] text-[#4d665b]' : 'bg-[#e6ede9] text-[#337453]'}`}>{tool.source === 'github' ? <Github size={15} /> : <Database size={15} />}</span><div className="min-w-0"><p className="truncate text-[12px] font-bold text-[#2f3c50]" data-testid={`text-tool-name-${tool.id}`}>{tool.name}</p><p className="mt-1 line-clamp-2 text-[10px] leading-4 text-[#7b8592]">{tool.description}</p></div></div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-[#667386] md:block"><span className="font-mono text-[8px] uppercase text-[#98a0a8] md:hidden">Source · </span>{tool.source}</div>
-                  <div><span className={`inline-flex rounded-md px-2 py-1 font-mono text-[9px] uppercase tracking-wide ${tool.riskLevel === 'guarded' ? 'bg-[#f5e9dd] text-[#996039]' : 'bg-[#e8eee8] text-[#4a765e]'}`}>{tool.riskLevel}</span></div>
+                  <div className="flex min-w-0 items-start gap-3"><span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tool.source === 'github' ? 'bg-[#eceee9] text-[#4d665b]' : 'bg-[#e6ede9] text-[#337453]'}`}>{tool.source === 'github' ? <Github size={15} /> : <Database size={15} />}</span><div className="min-w-0"><p className="truncate text-[12px] font-bold text-[#2f3c50]" data-testid={`text-tool-name-${tool.id}`}>{tool.name}</p><p className="mt-1 line-clamp-2 text-[10px] leading-4 text-[#55606e]">{tool.description}</p></div></div>
+                  <div className="flex items-center gap-1.5 text-[10px] text-[#667386] md:block"><span className="font-mono text-[8px] uppercase text-[#55606e] md:hidden">Source · </span>{tool.source}</div>
+                  <div><span className={`inline-flex rounded-md px-2 py-1 font-mono text-[9px] uppercase tracking-wide ${tool.riskLevel === 'guarded' ? 'bg-[#f5e9dd] text-[#7d4c2a]' : 'bg-[#e8eee8] text-[#35604a]'}`}>{tool.riskLevel}</span></div>
                   <div className="flex items-center gap-2 text-[10px] text-[#727d8c]"><span className={`h-1.5 w-1.5 rounded-full ${tool.enabled ? 'bg-[#438460]' : 'bg-[#b5b7b4]'}`} />{tool.enabled ? 'Available to agents' : 'Unavailable'}</div>
-                  <div className="flex items-center justify-between md:justify-end"><span className="font-mono text-[8px] uppercase text-[#98a0a8] md:hidden">Enable tool</span><button type="button" role="switch" aria-checked={tool.enabled} disabled={toggleTool.isPending} onClick={() => switchTool(tool.id, !tool.enabled)} className={`relative h-[22px] w-[39px] shrink-0 rounded-full transition disabled:cursor-wait disabled:opacity-60 ${tool.enabled ? 'bg-[#347b5b]' : 'bg-[#c7c9c4]'}`} data-testid={`switch-tool-${tool.id}`} aria-label={`${tool.enabled ? 'Disable' : 'Enable'} ${tool.name}`}><span className={`absolute top-[3px] h-4 w-4 rounded-full bg-[#fffefa] shadow-sm transition-transform ${tool.enabled ? 'translate-x-[20px]' : 'translate-x-[3px]'}`} /></button></div>
+                  <div className="flex items-center justify-between md:justify-end"><span className="font-mono text-[8px] uppercase text-[#55606e] md:hidden">Enable tool</span><button type="button" role="switch" aria-checked={tool.enabled} disabled={toggleTool.isPending} onClick={() => switchTool(tool.id, !tool.enabled)} className={`relative h-11 w-[52px] shrink-0 rounded-full transition disabled:cursor-wait disabled:opacity-60 ${tool.enabled ? 'bg-[#347b5b]' : 'bg-[#c7c9c4]'}`} data-testid={`switch-tool-${tool.id}`} aria-label={`${tool.enabled ? 'Disable' : 'Enable'} ${tool.name}`}><span className="absolute left-[6px] top-1/2 h-5 w-5 rounded-full bg-[#fffefa] shadow-sm transition-transform" style={{ transform: tool.enabled ? 'translate(20px,-50%)' : 'translate(0,-50%)' }} /></button></div>
                 </div>
               ))}
             </div>
@@ -399,19 +430,19 @@ function ConsolePage() {
             <SectionHeading eyebrow="Public-source policy" title="GitHub repository scope" description="Keep agent discovery narrow. Only public repositories are supported by this control plane." />
             <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_280px]">
               <form onSubmit={submitScope} className="rounded-xl border border-[#deddd4] bg-[#fbfaf6] p-5 md:p-6">
-                <div className="flex items-start gap-3 border-b border-[#e6e5dd] pb-4"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#edf0ea] text-[#526759]"><Github size={17} /></span><div><h3 className="text-[12px] font-bold text-[#303c50]">Approved public repository</h3><p className="mt-1 text-[10px] text-[#7b8592]">Requests outside this repository scope are not available.</p></div></div>
+                <div className="flex items-start gap-3 border-b border-[#e6e5dd] pb-4"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#edf0ea] text-[#526759]"><Github size={17} /></span><div><h3 className="text-[12px] font-bold text-[#303c50]">Approved public repository</h3><p className="mt-1 text-[10px] text-[#55606e]">Requests outside this repository scope are not available.</p></div></div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  <label className="block"><span className="mb-1.5 block text-[10px] font-semibold text-[#596679]">Owner or organization</span><input value={owner} onChange={(event) => setOwner(event.target.value)} required maxLength={39} pattern="[A-Za-z0-9-]+" placeholder="e.g. fieldworks" className="h-10 w-full rounded-md border border-[#d8d8cf] bg-[#fdfcf8] px-3 text-[12px] text-[#283347] outline-none transition placeholder:text-[#a6abb1] focus:border-[#549274] focus:ring-2 focus:ring-[#72aa8d]/20" data-testid="input-github-owner" /></label>
-                  <label className="block"><span className="mb-1.5 block text-[10px] font-semibold text-[#596679]">Repository</span><input value={repo} onChange={(event) => setRepo(event.target.value)} required maxLength={100} pattern="[A-Za-z0-9._-]+" placeholder="e.g. public-docs" className="h-10 w-full rounded-md border border-[#d8d8cf] bg-[#fdfcf8] px-3 text-[12px] text-[#283347] outline-none transition placeholder:text-[#a6abb1] focus:border-[#549274] focus:ring-2 focus:ring-[#72aa8d]/20" data-testid="input-github-repo" /></label>
+                  <label className="block"><span className="mb-1.5 block text-[10px] font-semibold text-[#596679]">Owner or organization</span><input value={owner} onChange={(event) => setOwner(event.target.value)} required maxLength={39} pattern="[A-Za-z0-9-]+" placeholder="e.g. fieldworks" className="h-10 w-full rounded-md border border-[#d8d8cf] bg-[#fdfcf8] px-3 text-[12px] text-[#283347] outline-none transition placeholder:text-[#5d6875] focus:border-[#549274] focus:ring-2 focus:ring-[#72aa8d]/20" data-testid="input-github-owner" /></label>
+                  <label className="block"><span className="mb-1.5 block text-[10px] font-semibold text-[#596679]">Repository</span><input value={repo} onChange={(event) => setRepo(event.target.value)} required maxLength={100} pattern="[A-Za-z0-9._-]+" placeholder="e.g. public-docs" className="h-10 w-full rounded-md border border-[#d8d8cf] bg-[#fdfcf8] px-3 text-[12px] text-[#283347] outline-none transition placeholder:text-[#5d6875] focus:border-[#549274] focus:ring-2 focus:ring-[#72aa8d]/20" data-testid="input-github-repo" /></label>
                 </div>
                 <div className="mt-4 flex flex-col justify-between gap-3 border-t border-[#e6e5dd] pt-4 sm:flex-row sm:items-center">
-                  <div className="flex items-start gap-2 text-[10px] leading-4 text-[#798391]"><LockKeyhole size={13} className="mt-0.5 shrink-0 text-[#4a8063]" /><span>Public-only access. Private repository contents are never requested.</span></div>
+                  <div className="flex items-start gap-2 text-[10px] leading-4 text-[#55606e]"><LockKeyhole size={13} className="mt-0.5 shrink-0 text-[#4a8063]" /><span>Public-only access. Private repository contents are never requested.</span></div>
                   <button type="submit" disabled={saveConfig.isPending || !owner.trim() || !repo.trim()} className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#2f7959] px-4 text-[10px] font-bold text-white transition hover:bg-[#26664b] disabled:cursor-not-allowed disabled:opacity-55" data-testid="button-save-scope">{saveConfig.isPending ? <RefreshCw size={13} className="animate-spin" /> : <Check size={13} />}{saveConfig.isPending ? 'Saving scope' : 'Save scope'}</button>
                 </div>
                 {feedback && <p className={`mt-3 text-[10px] ${feedback.includes('Could not') ? 'text-[#a34f43]' : 'text-[#397b5c]'}`} role="status" data-testid="status-scope-feedback">{feedback}</p>}
               </form>
               <aside className="rounded-xl border border-[#deddd4] bg-[#f8f7f1] p-5">
-                <div className="flex items-center justify-between"><p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#858f9a]">Current scope</p><span className="rounded-full bg-[#e5eee7] px-2 py-1 font-mono text-[8px] uppercase tracking-wider text-[#447456]">public only</span></div>
+                <div className="flex items-center justify-between"><p className="font-mono text-[9px] uppercase tracking-[.15em] text-[#55606e]">Current scope</p><span className="rounded-full bg-[#e5eee7] px-2 py-1 font-mono text-[8px] uppercase tracking-wider text-[#447456]">public only</span></div>
                 {config.isLoading ? <div className="mt-4 space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-1/2" /></div> : config.isError ? <p className="mt-4 text-[10px] text-[#a34f43]">Scope details unavailable.</p> : <><p className="mt-4 break-all font-mono text-[13px] font-medium text-[#2c3b4d]" data-testid="text-current-scope">{config.data?.githubOwner || '—'} / {config.data?.githubRepo || '—'}</p><div className="mt-4 flex items-center gap-2 border-t border-[#e2e1d9] pt-3 text-[10px] text-[#6f7a89]"><CircleCheck size={13} className="text-[#498565]" /> GitHub mode: <span className="font-mono text-[#4d5d6d]">{config.data?.githubMode ?? 'public_only'}</span></div></>}
                 <a href={owner && repo ? `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}` : 'https://github.com'} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#39785d] hover:text-[#245b44]" data-testid="link-github-repo">Open repository <ExternalLink size={12} /></a>
               </aside>
@@ -419,30 +450,30 @@ function ConsolePage() {
           </section>
 
           <section id="clients" className="scroll-mt-24 mt-10">
-            <SectionHeading eyebrow="Client authentication" title="MCP clients" description="Issue scoped bearer credentials for MCP clients. Secrets are shown once and stored only as hashes." trailing={<span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[#7b8795]"><KeyRound size={12} /> Streamable HTTP</span>} />
+            <SectionHeading eyebrow="Client authentication" title="MCP clients" description="Issue scoped bearer credentials for MCP clients. Secrets are shown once and stored only as hashes." trailing={<span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[#55606e]"><KeyRound size={12} /> Streamable HTTP</span>} />
             <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
               <div className="rounded-xl border border-[#deddd4] bg-[#fbfaf6] p-5 md:p-6">
                 <div className="flex items-start gap-3 border-b border-[#e6e5dd] pb-4">
                   <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#edf0ea] text-[#526759]"><KeyRound size={16} /></span>
-                  <div><h3 className="text-[12px] font-bold text-[#303c50]">Access tokens</h3><p className="mt-1 text-[10px] leading-4 text-[#7b8592]">Use one token per client. Revoke credentials immediately when a client is retired.</p></div>
+                  <div><h3 className="text-[12px] font-bold text-[#303c50]">Access tokens</h3><p className="mt-1 text-[10px] leading-4 text-[#55606e]">Use one token per client. Revoke credentials immediately when a client is retired.</p></div>
                 </div>
                 {newToken && <div className="mt-4 rounded-lg border border-[#d7e2d9] bg-[#edf4ee] p-4" role="alert" data-testid="panel-new-token">
                   <div className="flex items-start justify-between gap-3"><div><p className="text-[11px] font-bold text-[#355f48]">Copy this secret now</p><p className="mt-1 text-[10px] leading-4 text-[#607766]">It will not be shown again. Store it in your MCP client’s secret manager.</p></div><button type="button" onClick={() => setNewToken(null)} className="rounded p-1 text-[#66806d] hover:bg-[#dfeae0]" aria-label="Dismiss token secret" data-testid="button-dismiss-token"><X size={14} /></button></div>
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row"><code className="min-w-0 flex-1 break-all rounded-md border border-[#d5dfd5] bg-[#fbfcf8] px-3 py-2 font-mono text-[10px] text-[#354a3c]" data-testid="text-new-token">{newToken}</code><button type="button" onClick={() => void navigator.clipboard.writeText(newToken)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-[#347b5b] px-3 py-2 text-[10px] font-bold text-white hover:bg-[#286449]" data-testid="button-copy-token"><Copy size={12} /> Copy secret</button></div>
                 </div>}
                 <form onSubmit={createClientToken} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-                  <label className="block flex-1"><span className="mb-1.5 block text-[10px] font-semibold text-[#596679]">Client label</span><input value={tokenName} onChange={(event) => setTokenName(event.target.value)} required minLength={1} maxLength={60} placeholder="e.g. Internal research assistant" className="h-10 w-full rounded-md border border-[#d8d8cf] bg-[#fdfcf8] px-3 text-[12px] text-[#283347] outline-none transition placeholder:text-[#a6abb1] focus:border-[#549274] focus:ring-2 focus:ring-[#72aa8d]/20" data-testid="input-token-name" /></label>
+                  <label className="block flex-1"><span className="mb-1.5 block text-[10px] font-semibold text-[#596679]">Client label</span><input value={tokenName} onChange={(event) => setTokenName(event.target.value)} required minLength={1} maxLength={60} placeholder="e.g. Internal research assistant" className="h-10 w-full rounded-md border border-[#d8d8cf] bg-[#fdfcf8] px-3 text-[12px] text-[#283347] outline-none transition placeholder:text-[#5d6875] focus:border-[#549274] focus:ring-2 focus:ring-[#72aa8d]/20" data-testid="input-token-name" /></label>
                   <button type="submit" disabled={createAccessToken.isPending || !tokenName.trim()} className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#2f7959] px-4 text-[10px] font-bold text-white transition hover:bg-[#26664b] disabled:cursor-not-allowed disabled:opacity-55" data-testid="button-create-token">{createAccessToken.isPending ? <RefreshCw size={13} className="animate-spin" /> : <KeyRound size={13} />}{createAccessToken.isPending ? 'Creating token' : 'Create token'}</button>
                 </form>
                 {createAccessToken.isError && <p className="mt-2 text-[10px] text-[#a34f43]" role="alert">Token was not created. Check your session and try again.</p>}
                 <div className="mt-6 overflow-hidden rounded-lg border border-[#e4e3dc]">
-                  <div className="grid grid-cols-[minmax(120px,1fr)_110px_100px] gap-3 border-b border-[#e5e4dc] bg-[#f7f6f0] px-4 py-2.5 font-mono text-[8px] uppercase tracking-[.12em] text-[#87909b]"><span>Client</span><span>Last used</span><span className="text-right">State</span></div>
+                  <div className="grid grid-cols-[minmax(120px,1fr)_110px_100px] gap-3 border-b border-[#e5e4dc] bg-[#f7f6f0] px-4 py-2.5 font-mono text-[8px] uppercase tracking-[.12em] text-[#55606e]"><span>Client</span><span>Last used</span><span className="text-right">State</span></div>
                   {accessTokens.isLoading ? <div className="space-y-2 p-4"><Skeleton className="h-9 w-full" /><Skeleton className="h-9 w-full" /></div> : accessTokens.isError ? <InlineError label="Access tokens could not be loaded." onRetry={() => void accessTokens.refetch()} /> : !accessTokens.data?.length ? <EmptyState title="No client tokens" copy="Create a token to connect an MCP client to this server." /> : accessTokens.data.map((item) => {
                     const active = item.revokedAt == null;
                     return <div key={item.id} className="grid grid-cols-[minmax(120px,1fr)_110px_100px] items-center gap-3 border-b border-[#e9e8e1] px-4 py-3 last:border-0" data-testid={`row-token-${item.id}`}>
-                      <div className="min-w-0"><p className="truncate text-[10px] font-semibold text-[#354155]">{item.name}</p><p className="mt-1 font-mono text-[9px] text-[#87909b]">{item.prefix}••••••</p></div>
-                      <span className="text-[9px] text-[#7b8592]">{item.lastUsedAt ? formatRelative(String(item.lastUsedAt)) : 'Never'}</span>
-                      <div className="flex items-center justify-end gap-2"><span className={`rounded px-1.5 py-1 font-mono text-[8px] uppercase ${active ? 'bg-[#e8eee8] text-[#4a765e]' : 'bg-[#eeede8] text-[#858b91]'}`}>{active ? 'Active' : 'Revoked'}</span>{active && <button type="button" aria-label={`Revoke ${item.name}`} disabled={revokeAccessToken.isPending} onClick={() => revokeClientToken(item.id)} className="rounded p-1 text-[#9a5b4e] transition hover:bg-[#f7e7e3] disabled:opacity-50" data-testid={`button-revoke-token-${item.id}`}><X size={13} /></button>}</div>
+                      <div className="min-w-0"><p className="truncate text-[10px] font-semibold text-[#354155]">{item.name}</p><p className="mt-1 font-mono text-[9px] text-[#55606e]">{item.prefix}••••••</p></div>
+                      <span className="text-[9px] text-[#55606e]">{item.lastUsedAt ? formatRelative(String(item.lastUsedAt)) : 'Never'}</span>
+                      <div className="flex items-center justify-end gap-2"><span className={`rounded px-1.5 py-1 font-mono text-[8px] uppercase ${active ? 'bg-[#e8eee8] text-[#35604a]' : 'bg-[#eeede8] text-[#55606e]'}`}>{active ? 'Active' : 'Revoked'}</span>{active && <button type="button" aria-label={`Revoke ${item.name}`} disabled={revokeAccessToken.isPending} onClick={() => revokeClientToken(item.id)} className="rounded p-1 text-[#9a5b4e] transition hover:bg-[#f7e7e3] disabled:opacity-50" data-testid={`button-revoke-token-${item.id}`}><X size={13} /></button>}</div>
                     </div>;
                   })}
                 </div>
@@ -461,32 +492,32 @@ function ConsolePage() {
           </section>
 
           <section id="audit" className="scroll-mt-24 mt-10">
-            <SectionHeading eyebrow="Trustworthy request history" title="Request audit" description="Inspect policy outcomes and execution summaries. Select a record to reveal request context." trailing={<span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[#7b8795]"><span className="h-1.5 w-1.5 rounded-full bg-[#438460]" /> Recent 20</span>} />
+            <SectionHeading eyebrow="Trustworthy request history" title="Request audit" description="Inspect policy outcomes and execution summaries. Select a record to reveal request context." trailing={<span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[#55606e]"><span className="h-1.5 w-1.5 rounded-full bg-[#438460]" /> Recent 20</span>} />
             <div className="mt-4 overflow-hidden rounded-xl border border-[#deddd4] bg-[#fbfaf6]">
-              <div className="hidden grid-cols-[minmax(130px,1.1fr)_minmax(150px,1.2fr)_100px_90px_90px_28px] gap-3 border-b border-[#e5e4dc] bg-[#f7f6f0] px-5 py-3 font-mono text-[9px] uppercase tracking-[.12em] text-[#87909b] md:grid"><span>Timestamp</span><span>Tool</span><span>Outcome</span><span>Duration</span><span>Correlation</span><span /></div>
+              <div className="hidden grid-cols-[minmax(130px,1.1fr)_minmax(150px,1.2fr)_100px_90px_90px_28px] gap-3 border-b border-[#e5e4dc] bg-[#f7f6f0] px-5 py-3 font-mono text-[9px] uppercase tracking-[.12em] text-[#55606e] md:grid"><span>Timestamp</span><span>Tool</span><span>Outcome</span><span>Duration</span><span>Correlation</span><span /></div>
               {audit.isLoading ? <div className="space-y-3 p-5" aria-label="Loading request history">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-[48px] w-full" />)}</div> : audit.isError ? <InlineError onRetry={() => void audit.refetch()} label="Request history could not be loaded." /> : !events.length ? <EmptyState title="No requests recorded yet" copy="When an agent invokes an MCP tool, its outcome and trace details will appear here." /> : events.map((event) => {
                 const expanded = expandedEvent === event.id;
-                const resultColor = event.status === 'success' ? 'bg-[#e7eee8] text-[#477458]' : event.status === 'blocked' ? 'bg-[#f4e9dc] text-[#99643e]' : 'bg-[#f7e7e3] text-[#a04e43]';
+                const resultColor = event.status === 'success' ? 'bg-[#e7eee8] text-[#477458]' : event.status === 'blocked' ? 'bg-[#f4e9dc] text-[#7d4c2a]' : 'bg-[#f7e7e3] text-[#a04e43]';
                 return <div key={event.id} className="border-b border-[#e9e8e1] last:border-0" data-testid={`row-audit-${event.id}`}>
                   <button type="button" onClick={() => setExpandedEvent(expanded ? null : event.id)} aria-expanded={expanded} className="grid w-full gap-2 px-4 py-3.5 text-left transition hover:bg-[#f7f6f0] md:grid-cols-[minmax(130px,1.1fr)_minmax(150px,1.2fr)_100px_90px_90px_28px] md:items-center md:gap-3 md:px-5" data-testid={`button-expand-audit-${event.id}`}>
                     <span className="text-[10px] text-[#667386]">{formatTimestamp(event.timestamp)}</span>
                     <span className="truncate text-[11px] font-semibold text-[#354155]">{toolNames.get(event.toolId) ?? event.toolId}</span>
                     <span className={`w-fit rounded-md px-2 py-1 font-mono text-[9px] uppercase tracking-wide ${resultColor}`}>{event.status}</span>
                     <span className="font-mono text-[10px] text-[#657184]">{event.durationMs == null ? '—' : `${event.durationMs} ms`}</span>
-                    <span className="truncate font-mono text-[9px] text-[#818b97]" title={event.correlationId}>{event.correlationId.slice(0, 9)}…</span>
-                    <ChevronDown size={14} className={`ml-auto text-[#8b95a0] transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                    <span className="truncate font-mono text-[9px] text-[#55606e]" title={event.correlationId}>{event.correlationId.slice(0, 9)}…</span>
+                    <ChevronDown size={14} className={`ml-auto text-[#55606e] transition-transform ${expanded ? 'rotate-180' : ''}`} />
                   </button>
                   {expanded && <div className="grid gap-3 bg-[#f7f6f0] px-4 pb-4 pt-1 md:grid-cols-2 md:px-5">
                     <AuditDetail title="Input summary" content={event.inputSummary} />
                     <AuditDetail title="Output summary" content={event.outputSummary} />
-                    <div className="flex items-center gap-2 font-mono text-[9px] text-[#778392] md:col-span-2"><span className="uppercase tracking-wider">Correlation ID</span><code className="break-all text-[#47566a]">{event.correlationId}</code><CopyCorrelation value={event.correlationId} /></div>
+                    <div className="flex items-center gap-2 font-mono text-[9px] text-[#55606e] md:col-span-2"><span className="uppercase tracking-wider">Correlation ID</span><code className="break-all text-[#47566a]">{event.correlationId}</code><CopyCorrelation value={event.correlationId} /></div>
                   </div>}
                 </div>;
               })}
             </div>
-            <div className="mt-3 flex items-start gap-2 text-[10px] leading-4 text-[#818b96]"><LockKeyhole size={12} className="mt-0.5 shrink-0" />Audit summaries are operational context; use the correlation ID when tracing a request across services.</div>
+            <div className="mt-3 flex items-start gap-2 text-[10px] leading-4 text-[#55606e]"><LockKeyhole size={12} className="mt-0.5 shrink-0" />Audit summaries are operational context; use the correlation ID when tracing a request across services.</div>
           </section>
-          <footer className="mt-10 flex flex-col gap-2 border-t border-[#deddd4] pt-5 text-[9px] text-[#8a929d] sm:flex-row sm:items-center sm:justify-between"><span>field.works · MCP Control Plane</span><span className="font-mono">Secure session · Request history retained by service policy</span></footer>
+          <footer className="mt-10 flex flex-col gap-2 border-t border-[#deddd4] pt-5 text-[9px] text-[#55606e] sm:flex-row sm:items-center sm:justify-between"><span>field.works · MCP Control Plane</span><span className="font-mono">Secure session · Request history retained by service policy</span></footer>
         </main>
       </div>
     </div>
@@ -495,22 +526,22 @@ function ConsolePage() {
 
 function MetricCard({ label, value, hint, icon, trend, warning }: { label: string; value?: string; hint: string; icon: ReactNode; trend?: string; warning?: boolean }) {
   return <article className="rounded-xl border border-[#deddd4] bg-[#fbfaf6] p-4 md:p-5" data-testid={`metric-${label.toLowerCase().replaceAll(' ', '-')}`}>
-    <div className="flex items-center justify-between"><span className="text-[10px] font-semibold text-[#697586]">{label}</span><span className="text-[#819181]">{icon}</span></div>
+    <div className="flex items-center justify-between"><span className="text-[10px] font-semibold text-[#55606e]">{label}</span><span className="text-[#819181]">{icon}</span></div>
     {value === undefined ? <Skeleton className="mt-3 h-8 w-20" /> : <p className={`mt-2 font-display text-[27px] font-semibold tracking-[-.06em] ${warning ? 'text-[#a25748]' : 'text-[#28364b]'}`}>{value}</p>}
-    <div className="mt-1 flex items-center justify-between gap-2"><span className="truncate text-[9px] text-[#8a929d]">{hint}</span>{trend && <span className="shrink-0 rounded bg-[#efeee8] px-1.5 py-1 font-mono text-[8px] text-[#7d8792]">{trend}</span>}</div>
+    <div className="mt-1 flex items-center justify-between gap-2"><span className="truncate text-[9px] text-[#55606e]">{hint}</span>{trend && <span className="shrink-0 rounded bg-[#efeee8] px-1.5 py-1 font-mono text-[8px] text-[#55606e]">{trend}</span>}</div>
   </article>;
 }
 
 function SourceReady({ icon, label, description, ready, loading }: { icon: ReactNode; label: string; description: string; ready?: boolean; loading: boolean }) {
   return <div className="flex items-center gap-3 rounded-lg border border-[#e6e5dd] bg-[#f9f8f3] px-3 py-3" data-testid={`source-${label.toLowerCase()}`}>
     <span className="grid h-8 w-8 place-items-center rounded-md bg-[#e9eee8] text-[#4d6c57]">{icon}</span>
-    <div className="min-w-0 flex-1"><p className="text-[11px] font-semibold text-[#384559]">{label}</p><p className="mt-0.5 text-[9px] text-[#8a929d]">{description}</p></div>
+    <div className="min-w-0 flex-1"><p className="text-[11px] font-semibold text-[#384559]">{label}</p><p className="mt-0.5 text-[9px] text-[#55606e]">{description}</p></div>
     {loading ? <Skeleton className="h-4 w-12" /> : <StatusDot ready={ready} label={ready ? 'Ready' : 'Offline'} />}
   </div>;
 }
 
 function SectionHeading({ eyebrow, title, description, trailing }: { eyebrow: string; title: string; description: string; trailing?: ReactNode }) {
-  return <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end"><div><p className="font-mono text-[9px] uppercase tracking-[.16em] text-[#7e8a97]">{eyebrow}</p><div className="mt-1.5 flex items-center gap-3"><h2 className="font-display text-[21px] font-bold tracking-[-.045em] text-[#2b384c]">{title}</h2></div><p className="mt-1 text-[10px] text-[#788392]">{description}</p></div>{trailing && <div className="self-start sm:self-auto">{trailing}</div>}</div>;
+  return <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end"><div><p className="font-mono text-[9px] uppercase tracking-[.16em] text-[#55606e]">{eyebrow}</p><div className="mt-1.5 flex items-center gap-3"><h2 className="font-display text-[21px] font-bold tracking-[-.045em] text-[#2b384c]">{title}</h2></div><p className="mt-1 text-[10px] text-[#55606e]">{description}</p></div>{trailing && <div className="self-start sm:self-auto">{trailing}</div>}</div>;
 }
 
 function InlineError({ label, onRetry }: { label: string; onRetry: () => void }) {
@@ -518,11 +549,11 @@ function InlineError({ label, onRetry }: { label: string; onRetry: () => void })
 }
 
 function EmptyState({ title, copy }: { title: string; copy: string }) {
-  return <div className="flex flex-col items-center px-6 py-10 text-center" data-testid="state-empty"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#eeeee8] text-[#768293]"><Activity size={17} /></span><p className="mt-3 text-[12px] font-semibold text-[#485468]">{title}</p><p className="mt-1 max-w-sm text-[10px] leading-5 text-[#89929d]">{copy}</p></div>;
+  return <div className="flex flex-col items-center px-6 py-10 text-center" data-testid="state-empty"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#eeeee8] text-[#55606e]"><Activity size={17} /></span><p className="mt-3 text-[12px] font-semibold text-[#485468]">{title}</p><p className="mt-1 max-w-sm text-[10px] leading-5 text-[#55606e]">{copy}</p></div>;
 }
 
 function AuditDetail({ title, content }: { title: string; content: string }) {
-  return <div className="rounded-md border border-[#e2e1d8] bg-[#fbfaf6] p-3"><p className="font-mono text-[8px] uppercase tracking-[.12em] text-[#89919c]">{title}</p><p className="mt-2 break-words text-[10px] leading-5 text-[#566275]">{content || 'No summary provided.'}</p></div>;
+  return <div className="rounded-md border border-[#e2e1d8] bg-[#fbfaf6] p-3"><p className="font-mono text-[8px] uppercase tracking-[.12em] text-[#55606e]">{title}</p><p className="mt-2 break-words text-[10px] leading-5 text-[#566275]">{content || 'No summary provided.'}</p></div>;
 }
 
 function CopyCorrelation({ value }: { value: string }) {
@@ -547,7 +578,7 @@ function formatTimestamp(timestamp: string) {
 function formatRelative(timestamp: string) {
   const time = new Date(timestamp).getTime();
   if (Number.isNaN(time)) return '—';
-  const seconds = Math.max(0, Math.floor((Date.now() - time) / 1000));
+  const seconds = Math.min(1000000, Math.max(0, Math.floor((Date.now() - time) / 1000)));
   if (seconds < 60) return `${seconds}s ago`;
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   return `${Math.floor(seconds / 3600)}h ago`;

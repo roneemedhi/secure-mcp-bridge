@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 @layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
 @import '@clerk/themes/shadcn.css';
@@ -116,10 +115,10 @@
   --chart-3: 36 63% 53%;
   --chart-4: 4 58% 51%;
   --chart-5: 220 20% 44%;
-  --app-font-sans: 'DM Sans', sans-serif;
-  --app-font-serif: 'Manrope', sans-serif;
-  --app-font-display: 'Manrope', sans-serif;
-  --app-font-mono: 'DM Mono', monospace;
+  --app-font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-font-serif: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius: 0.7rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
@@ -390,3 +389,128 @@
     inset: -1px;
   }
 }
+
+/* Batch 9 UI/UX audit, 1 Jan 2027: AA light/dark, flat console, no 3D.
+   The landing is an intentional dark design in both themes; the light
+   console and demo surfaces remap to dark tokens under data-theme=dark. */
+:root{color-scheme:light}
+[data-theme="dark"]{color-scheme:dark}
+html,body{overflow-x:clip}
+button,a{min-height:44px}
+button{min-width:44px}
+input,select,textarea{min-height:48px}
+input::placeholder,textarea::placeholder{opacity:1}
+:focus-visible{outline:3px solid #2f8063;outline-offset:2px}
+[data-theme="dark"] .hover\:bg-white:hover{background-color:#262f40}
+[data-theme="dark"] input::placeholder{color:#aeb9c6}
+[data-theme="dark"] .bg-\[\#f3f2ec\]{background-color:#141c28}
+[data-theme="dark"] .bg-\[\#fbfaf6\]{background-color:#1d2735}
+[data-theme="dark"] .bg-\[\#f7f6f0\]{background-color:#232f40}
+[data-theme="dark"] .bg-\[\#fdfcf8\]{background-color:#141c28}
+[data-theme="dark"] .bg-\[\#f8f7f2\]{background-color:#1a2432}
+[data-theme="dark"] .bg-\[\#f8f7f2\]\/95{background-color:#1a2432}
+[data-theme="dark"] .bg-\[\#faf9f4\]{background-color:#1d2735}
+[data-theme="dark"] .bg-\[\#f8f7f1\]{background-color:#1d2735}
+[data-theme="dark"] .bg-\[\#eceee9\]{background-color:#24382e}
+[data-theme="dark"] .bg-\[\#e6ede9\]{background-color:#24382e}
+[data-theme="dark"] .bg-\[\#edf0ea\]{background-color:#24382e}
+[data-theme="dark"] .bg-\[\#e8eee8\]{background-color:#24382e}
+[data-theme="dark"] .bg-\[\#e5eee7\]{background-color:#24382e}
+[data-theme="dark"] .bg-\[\#f5e9dd\]{background-color:#3d2f22}
+[data-theme="dark"] .bg-\[\#fbefec\]{background-color:#3a2723}
+[data-theme="dark"] .bg-\[\#f7e7e3\]{background-color:#3a2723}
+[data-theme="dark"] .bg-\[\#e8e7df\]{background-color:#2a3547}
+[data-theme="dark"] .bg-\[\#eae9e1\]{background-color:#262f40}
+[data-theme="dark"] .bg-\[\#eeede8\]{background-color:#262f40}
+[data-theme="dark"] .bg-\[\#efeee8\]{background-color:#262f40}
+[data-theme="dark"] .bg-\[\#eeeee8\]{background-color:#262f40}
+[data-theme="dark"] .bg-\[\#f0efe8\]{background-color:#262f40}
+[data-theme="dark"] .bg-\[\#f8ebe7\]{background-color:#3a2723}
+[data-theme="dark"] .bg-\[\#f9f8f3\]{background-color:#1d2735}
+[data-theme="dark"] .bg-\[\#e7eee8\]{background-color:#24382e}
+[data-theme="dark"] .bg-\[\#f4e9dc\]{background-color:#3d2f22}
+[data-theme="dark"] .text-\[\#263044\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#283347\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#273247\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#2f3c50\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#303c50\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#2c3b4d\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#283449\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#596679\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#505d6f\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#687486\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#667386\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#5b6878\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#6c7787\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#727d8c\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#6f7a89\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#4d5d6d\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#55606e\]{color:#aeb9c6}
+[data-theme="dark"] .text-\[\#485468\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#354155\]{color:#d7dee6}
+[data-theme="dark"] .text-\[\#337453\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#347a5c\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#397f60\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#397b5c\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#39785d\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#4a765e\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#447456\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#526759\]{color:#a9cdbb}
+[data-theme="dark"] .text-\[\#4d665b\]{color:#a9cdbb}
+[data-theme="dark"] .text-\[\#a34f43\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#a34f42\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#8d4039\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#996039\]{color:#e8b98a}
+[data-theme="dark"] .text-\[\#35604a\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#7d4c2a\]{color:#e8b98a}
+[data-theme="dark"] .text-\[\#2b384c\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#28364b\]{color:#eef1ea}
+[data-theme="dark"] .text-\[\#334154\]{color:#d7dee6}
+[data-theme="dark"] .text-\[\#344154\]{color:#d7dee6}
+[data-theme="dark"] .text-\[\#354255\]{color:#d7dee6}
+[data-theme="dark"] .text-\[\#384559\]{color:#d7dee6}
+[data-theme="dark"] .text-\[\#465366\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#475467\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#47566a\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#526071\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#566275\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#657184\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#697586\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#6d7988\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#6f7b8a\]{color:#b9c4cf}
+[data-theme="dark"] .text-\[\#337956\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#397253\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#47775d\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#477458\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#498565\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#4a8063\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#4d6c57\]{color:#a9cdbb}
+[data-theme="dark"] .text-\[\#526b57\]{color:#a9cdbb}
+[data-theme="dark"] .text-\[\#607766\]{color:#a9cdbb}
+[data-theme="dark"] .text-\[\#66806d\]{color:#a9cdbb}
+[data-theme="dark"] .text-\[\#687c6c\]{color:#a9cdbb}
+[data-theme="dark"] .text-\[\#786d52\]{color:#e8d9ae}
+[data-theme="dark"] .text-\[\#856a32\]{color:#e8d9ae}
+[data-theme="dark"] .text-\[\#986c30\]{color:#e8b98a}
+[data-theme="dark"] .text-\[\#99643e\]{color:#e8b98a}
+[data-theme="dark"] .text-\[\#8c5148\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#9a5b4e\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#9a6256\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#9b5147\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#a04e43\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#a25748\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#a95c4f\]{color:#f0a294}
+[data-theme="dark"] .text-\[\#245b44\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#2f8063\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#354a3c\]{color:#a9cdbb}
+[data-theme="dark"] .text-\[\#355f48\]{color:#8fd0ab}
+[data-theme="dark"] .text-\[\#3e6951\]{color:#8fd0ab}
+[data-theme="dark"] .border-\[\#deddd4\]{border-color:#3a4659}
+[data-theme="dark"] .border-\[\#e6e5dd\]{border-color:#3a4659}
+[data-theme="dark"] .border-\[\#d8d8cf\]{border-color:#46536a}
+[data-theme="dark"] .border-\[\#e9e8e1\]{border-color:#3a4659}
+[data-theme="dark"] .border-\[\#e5e4dc\]{border-color:#3a4659}
+[data-theme="dark"] .border-\[\#dadbd2\]{border-color:#3a4659}
+[data-theme="dark"] .border-\[\#e2e1d9\]{border-color:#3a4659}
+[data-theme="dark"] .border-\[\#e8c5be\]{border-color:#6b4238}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
